@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unkmarkd.tg — Italian Charm Bracelet Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography & pastel warm shop aesthetic */
+    :root {
+      --bg-page: #F6F1EA;
+      --bg-card: #FFFDF9;
+      --bg-muted: #EFE8DD;
+      --ink-primary: #231F1E;
+      --ink-secondary: #685F56;
+      --border-soft: #E5DDD0;
+      --accent-warm: #8C3B2B;
+      --accent-warm-hover: #732E20;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbar on horizontal pill bar while keeping smooth touch/wheel scroll */
+    .horizontal-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .horizontal-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Seamless connected link strip styling (no individual charm box borders or gaps) */
+    .seamless-bracelet-strip {
+      display: inline-flex;
+      align-items: stretch;
+      background: linear-gradient(180deg, #FBF9F6 0%, #EFE9DF 100%);
+      border-top: 2px solid #D7CEC0;
+      border-bottom: 2px solid #C7BCB0;
+      box-shadow: 0 8px 20px rgba(35, 31, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .seamless-link-piece {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 8px 6px;
+      background: transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .seamless-link-piece {
+        min-width: 76px;
+        padding: 9px 7px;
+      }
+    }
+
+    /* Subtle metallic hinge seam between connected links without box gaps */
+    .seamless-link-piece + .seamless-link-piece::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12%;
+      bottom: 12%;
+      width: 1px;
+      background: linear-gradient(180deg, rgba(160, 148, 134, 0.15), rgba(130, 118, 105, 0.55), rgba(160, 148, 134, 0.15));
+    }
+
+    .seamless-link-piece.filled-charm {
+      cursor: pointer;
+    }
+
+    .seamless-link-piece.filled-charm:hover {
+      background-color: rgba(140, 59, 43, 0.07);
+    }
+
+    .seamless-link-piece.selected-for-replace {
+      background-color: rgba(140, 59, 43, 0.15);
+      box-shadow: inset 0 0 0 2px #8C3B2B;
+    }
+
+    .seamless-link-piece.empty-base-link {
+      opacity: 0.72;
+    }
+
+    /* Solo charm metallic 9mm Italian link styling */
+    .solo-charm-frame {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 4px rgba(24, 28, 34, 0.22)) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.75));
+    }
+
+    /* Smooth toast animation */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 6px); }
+    }
+
+    .toast-active {
+      animation: toastPop 2.4s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28 sm:pb-24">
+  <!-- Top Shop Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur border-b border-[#E5DDD0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <button
+        id="toggleGuideBtn"
+        type="button"
+        aria-label="Open Sizing & Guide Menu"
+        class="w-10 h-10 rounded-xl bg-transparent hover:bg-[#EFE8DD] text-[#231F1E] flex flex-col items-center justify-center gap-1.5 transition cursor-pointer"
+        title="Sizing & Guide"
+      >
+        <span class="w-5 h-0.5 bg-[#231F1E] rounded-full"></span>
+        <span class="w-5 h-0.5 bg-[#231F1E] rounded-full"></span>
+        <span class="w-5 h-0.5 bg-[#231F1E] rounded-full"></span>
+      </button>
+
+      <span class="text-xs font-bold uppercase tracking-widest text-[#685F56] hidden sm:inline">
+        Unkmarkd.tg Studio
+      </span>
+
+      <button
+        id="headerCopyOrderBtn"
+        type="button"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#231F1E] hover:bg-[#3A3432] text-[#FFFDF9] shadow-xs transition cursor-pointer"
+      >
+        Order Here!
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Standalone Builder & Catalog Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 space-y-5">
+    <!-- Centered Brand Logo & Title Header -->
+    <div class="text-center space-y-2 pt-1 pb-1">
+      <div
+        class="w-20 h-20 mx-auto rounded-full bg-[#FFFDF9] border border-[#E5DDD0] shadow-xs flex items-center justify-center relative overflow-hidden"
+        aria-label="Unkmarkd.tg Brand Emblem"
+      >
+        <!-- Separate lotus emblem without joined bottom curves -->
+        <svg
+          width="68"
+          height="68"
+          viewBox="0 0 120 112"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-[68px] h-[68px] select-none"
+          role="img"
+          aria-label="Unkmarkd.tg Lotus Emblem"
+        >
+          <!-- Top drop flame -->
+          <path
+            d="M60 16 C63 21.5 63.5 25 60 28.5 C56.5 25 57 21.5 60 16 Z"
+            fill="#171717"
+          />
+          <!-- Center upright petal -->
+          <path
+            d="M60 30 C49.5 40 48.5 55.5 60 65.5 C71.5 55.5 70.5 40 60 30 Z"
+            stroke="#171717"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+          <!-- Left petal with clean gap at base -->
+          <path
+            d="M52.5 63.5 C41.5 62.5 31 56 33.8 47.2 C36.2 40.5 46.8 42.5 53.5 50.5"
+            stroke="#171717"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+          <!-- Right petal with clean gap at base -->
+          <path
+            d="M67.5 63.5 C78.5 62.5 89 56 86.2 47.2 C83.8 40.5 73.2 42.5 66.5 50.5"
+            stroke="#171717"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+          <!-- Separate lower sweeping curves -->
+          <path
+            d="M53.5 67.5 C43.5 71.5 31 69.5 20.5 60.5"
+            stroke="#171717"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M66.5 67.5 C76.5 71.5 89 69.5 99.5 60.5"
+            stroke="#171717"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M55 71.5 C46 75.2 36.5 74.8 27.5 70.5"
+            stroke="#171717"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M65 71.5 C74 75.2 83.5 74.8 92.5 70.5"
+            stroke="#171717"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <!-- Outer dots -->
+          <circle cx="17.5" cy="64.5" r="2.2" fill="#171717" />
+          <circle cx="102.5" cy="64.5" r="2.2" fill="#171717" />
+          <!-- Brand wordmark beneath -->
+          <text
+            x="60"
+            y="96"
+            text-anchor="middle"
+            fill="#171717"
+            font-size="13.5"
+            font-weight="800"
+            letter-spacing="1.2"
+            font-family="Georgia, 'Times New Roman', serif"
+          >UNKMARD.TG</text>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#231F1E]">
+          UNKMARKD.TG
+        </h1>
+        <p class="text-xs sm:text-sm text-[#685F56] mt-0.5">
+          Build your own Italian charm bracelet!
+        </p>
+      </div>
+    </div>
+
+    <!-- Interactive Bracelet Canvas Card -->
+    <section
+      aria-label="Bracelet Preview"
+      class="rounded-3xl bg-[#FFFDF9] border border-[#E5DDD0] shadow-sm p-4 sm:p-5 lg:p-6 space-y-4"
+    >
+      <!-- Seamless Connected Bracelet Strip Stage -->
+      <div
+        id="canvasScrollViewport"
+        class="w-full overflow-x-auto rounded-2xl bg-[#F6F1EA]/80 border border-[#E5DDD0] py-6 px-4 sm:px-6 flex items-center justify-center min-h-[142px]"
+      >
+        <div id="braceletZoomWrapper" class="transition-transform duration-150 origin-center">
+          <div id="braceletStrip" class="seamless-bracelet-strip" aria-label="Connected Italian Charm Bracelet">
+            <!-- Populated dynamically via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SILVER / GOLD / PINK / BLUE / BLACK Finish Switcher & Live Charms / Total Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Bracelet Metal Finish">
+          <button
+            id="finishSilverBtn"
+            type="button"
+            data-finish="silver"
+            class="finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#231F1E] text-[#FFFDF9] border border-[#231F1E] transition cursor-pointer"
+          >
+            SILVER
+          </button>
+          <button
+            id="finishGoldBtn"
+            type="button"
+            data-finish="gold"
+            class="finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#FFFDF9] text-[#231F1E] border border-[#D5CCC0] hover:border-[#231F1E] transition cursor-pointer"
+          >
+            GOLD
+          </button>
+          <button
+            id="finishPinkBtn"
+            type="button"
+            data-finish="pink"
+            class="finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#FFFDF9] text-[#231F1E] border border-[#D5CCC0] hover:border-[#231F1E] transition cursor-pointer"
+          >
+            PINK
+          </button>
+          <button
+            id="finishBlueBtn"
+            type="button"
+            data-finish="blue"
+            class="finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#FFFDF9] text-[#231F1E] border border-[#D5CCC0] hover:border-[#231F1E] transition cursor-pointer"
+          >
+            BLUE
+          </button>
+          <button
+            id="finishBlackBtn"
+            type="button"
+            data-finish="black"
+            class="finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#FFFDF9] text-[#231F1E] border border-[#D5CCC0] hover:border-[#231F1E] transition cursor-pointer"
+          >
+            BLACK
+          </button>
+        </div>
+
+        <div class="text-right leading-tight">
+          <div class="text-xs sm:text-sm font-bold text-[#231F1E]">
+            Charms: <span id="canvasCharmCount">0</span>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold text-[#231F1E]">
+            Total: <span id="canvasLiveTotal" class="text-[#8C3B2B]">₱165</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Action Buttons (View Full Design, Clear Bracelet, Copy Bracelet Code) & Zoom -->
+      <div class="flex flex-col items-center gap-2 pt-2 border-t border-[#EFE8DD]">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button
+            id="centerAlignBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-[#FFFDF9] hover:bg-[#EFE8DD] text-[#231F1E] border border-[#231F1E]/80 transition cursor-pointer"
+            title="Center bracelet strip and reset zoom"
+          >
+            View Full Design
+          </button>
+          <button
+            id="clearAllBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-[#FFFDF9] hover:bg-[#FDECEC] hover:text-[#991B1B] text-[#231F1E] border border-[#231F1E]/80 transition cursor-pointer"
+            title="Remove all placed charms"
+          >
+            Clear Bracelet
+          </button>
+          <button
+            id="canvasCopyBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-[#FFFDF9] hover:bg-[#EFE8DD] text-[#231F1E] border border-[#231F1E]/80 transition cursor-pointer"
+            title="Copy order summary"
+          >
+            Copy Bracelet Code
+          </button>
+        </div>
+
+        <!-- Base Link Count & Zoom Controls Row -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div class="inline-flex rounded-xl bg-[#F6F1EA] p-1 border border-[#E5DDD0]" role="group" aria-label="Base bracelet link count">
+            <button
+              type="button"
+              data-base-links="16"
+              class="base-link-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
+            >
+              16 links
+            </button>
+            <button
+              type="button"
+              data-base-links="18"
+              class="base-link-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
+            >
+              18 links
+            </button>
+            <button
+              type="button"
+              data-base-links="20"
+              class="base-link-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
+            >
+              20 links
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 bg-[#F6F1EA] p-1 rounded-xl border border-[#E5DDD0]">
+            <button
+              id="zoomOutBtn"
+              type="button"
+              class="w-7 h-7 rounded-lg bg-[#FFFDF9] hover:bg-[#EFE8DD] text-[#231F1E] font-bold text-xs flex items-center justify-center transition cursor-pointer"
+              aria-label="Zoom out"
+            >
+              −
+            </button>
+            <button
+              id="zoomResetBtn"
+              type="button"
+              class="px-2 h-7 rounded-lg hover:bg-[#EFE8DD] text-[#4A433C] font-semibold text-xs flex items-center justify-center transition cursor-pointer"
+              title="Reset zoom to 100%"
+            >
+              <span id="zoomLabel">100%</span>
+            </button>
+            <button
+              id="zoomInBtn"
+              type="button"
+              class="w-7 h-7 rounded-lg bg-[#FFFDF9] hover:bg-[#EFE8DD] text-[#231F1E] font-bold text-xs flex items-center justify-center transition cursor-pointer"
+              aria-label="Zoom in"
+            >
+              +
+            </button>
+          </div>
+        </div>
+        <div class="w-full text-left">
+          <span class="inline-block text-[11px] font-bold text-[#8C3B2B]">
+            Note: 18 links is standard size (fits 15–16.5 cm wrists).
+          </span>
+        </div>
+        <span class="text-[11px] text-[#685F56]" id="baseLinkHint">
+          18 Links selected • Add as many charms as you like in sequence
+        </span>
+      </div>
+
+      <!-- Selected Placed Charm Action Bar (Shown only when user taps a placed charm on the strip) -->
+      <div
+        id="placedCharmActionBar"
+        class="hidden rounded-2xl bg-[#FAF2EE] border border-[#E6C9C1] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+      >
+        <div class="flex items-center gap-2 text-[#231F1E]">
+          <span class="font-bold text-[#8C3B2B]">Selected Charm:</span>
+          <span id="selectedPlacedCharmName" class="font-semibold"></span>
+          <span class="text-[#685F56]">— tap any charm below to replace, or remove it.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="removeSelectedCharmBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white font-semibold transition cursor-pointer"
+          >
+            Remove
+          </button>
+          <button
+            id="deselectCharmBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-[#FFFDF9] hover:bg-[#EFE8DD] text-[#231F1E] border border-[#E5DDD0] font-semibold transition cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Summary Line inside Canvas Card -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#685F56]">
+        <div id="sequenceStatusText">
+          0 charms added • Base strip ready
+        </div>
+      </div>
+    </section>
+
+    <!-- Charm Catalog & Side-Scrolling Categories Card -->
+    <section
+      aria-label="Charm Catalog"
+      class="rounded-3xl bg-[#FFFDF9] border border-[#E5DDD0] shadow-sm p-4 sm:p-5 lg:p-6 space-y-4"
+    >
+      <!-- Catalog Header & Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#231F1E]">
+            Charm Collection
+          </h2>
+          <p class="text-xs text-[#685F56]">
+            Tap a charm card to append it to your bracelet strip right away.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button
+            id="autoCropBgToggleBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#EFE8DD] hover:bg-[#E4DACB] text-[#231F1E] border border-[#E5DDD0] transition cursor-pointer"
+            title="Toggle automatic white background removal and solo charm auto-cropping"
+          >
+            Auto-Crop + BG Remove: <span id="autoCropBgStatus" class="font-bold text-[#8C3B2B]">ON</span>
+          </button>
+
+          <label
+            for="localCharmFilesInput"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#FFFDF9] hover:bg-[#FAF4EC] text-[#231F1E] border border-[#D8CEBE] transition cursor-pointer"
+            title="Select local charm image files to process with white BG removal and solo-charm auto-crop"
+          >
+            Load Local Images
+          </label>
+          <input
+            id="localCharmFilesInput"
+            type="file"
+            accept="image/*"
+            multiple
+            class="hidden"
+          />
+
+          <div class="relative flex-1 sm:w-52">
+            <input
+              id="charmSearchInput"
+              type="text"
+              placeholder="Search charm or code..."
+              aria-label="Search charm or code"
+              class="w-full pl-3 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-[#F6F1EA] focus:bg-[#FFFDF9] text-[#231F1E] placeholder-[#8C8277] border border-[#E5DDD0] focus:border-[#8C3B2B] focus:outline-none transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              aria-label="Clear search"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#E5DDD0] hover:bg-[#D8CEBE] text-[#4A433C] text-[11px] font-bold flex items-center justify-center cursor-pointer"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-Scrolling Category Pills Bar -->
+      <div
+        id="categoryPillsBar"
+        role="tablist"
+        aria-label="Charm Categories"
+        class="flex items-center gap-2 overflow-x-auto horizontal-scroll pb-1"
+      >
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+
+      <!-- Charm Grid -->
+      <div
+        id="charmGrid"
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"
+      >
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Order Summary Bar & Collapsible Details Drawer -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 backdrop-blur border-t border-[#E5DDD0] shadow-lg">
+    <div id="orderDetailsDrawer" class="hidden border-b border-[#E5DDD0] bg-[#FAF6F0]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#231F1E]">
+            DM Order Summary Preview
+          </span>
+          <button
+            id="closeDrawerBtn"
+            type="button"
+            class="text-xs font-semibold text-[#685F56] hover:text-[#231F1E] px-2 py-1 rounded-lg cursor-pointer"
+          >
+            Hide
+          </button>
+        </div>
+        <pre
+          id="orderSummaryTextPreview"
+          class="text-xs bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-3 text-[#231F1E] whitespace-pre-wrap font-mono max-h-44 overflow-y-auto"
+        ></pre>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-xs text-[#685F56] truncate">
+          <span id="footerCharmCount" class="font-bold text-[#231F1E]">0</span> charms •
+          <span id="footerBaseLinks" class="font-bold text-[#231F1E]">18</span> base links
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-[#4A433C]">Total:</span>
+          <span id="footerTotalPrice" class="text-base sm:text-lg font-extrabold text-[#8C3B2B]">₱165</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="toggleOrderDrawerBtn"
+          type="button"
+          class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#EFE8DD] hover:bg-[#E4DACB] text-[#231F1E] transition cursor-pointer"
+        >
+          Details
+        </button>
+        <button
+          id="footerCopyOrderBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#8C3B2B] hover:bg-[#732E20] text-white shadow-sm transition cursor-pointer"
+        >
+          Copy Order for DM
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Toast Feedback -->
+  <div
+    id="toastMessage"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#231F1E] text-[#FFFDF9] text-xs sm:text-sm font-semibold shadow-lg pointer-events-none max-w-[90vw] text-center"
+  ></div>
+
+  <script>
+    // Formats numeric values into Philippine Peso (PHP) currency strings
+    function formatPHP(amount) {
+      const safe = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+      return `₱${safe.toLocaleString('en-PH')}`;
+    }
+
+    // Base link sizing options and finish pricing in Philippine Pesos (PHP)
+    const BASE_LINK_PRICING = {
+      16: { label: '16 Links', wrist: '13.5–14.5 cm', addOnPrice: 0 },
+      18: { label: '18 Links', wrist: '15–16.5 cm', addOnPrice: 15 },
+      20: { label: '20 Links', wrist: '17–18.5 cm', addOnPrice: 30 },
+    };
+
+    // Base bracelet price per metal finish (before link count add-ons)
+    const METAL_FINISH_BASE_PRICE = {
+      silver: 150,
+      gold: 185,
+      pink: 210,
+      blue: 210,
+      black: 200,
+    };
+
+    // Side-scrolling category order
+    const CATEGORIES = ['BNW', 'Plain', 'Colors', 'Standard Letters', 'Premium Letters', 'Dangling'];
+
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    // Engraved script letter items for Standard Letters (Engraving-A through Engraving-Z)
+    const STANDARD_ENGRAVING_CHARMS = ALPHABET.map((letter) => ({
+      id: `std-engraving-${letter.toLowerCase()}`,
+      name: `Engraving-${letter}`,
+      displaySubtitle: `Calligraphy ${letter}`,
+      engravingLetter: letter,
+      symbol: letter,
+      price: 50,
+      bg: 'transparent',
+      category: 'Standard Letters',
+    }));
+
+    // Alphabetical Silver A-Z rhinestone letter items for Premium Letters
+    const SILVER_RHINESTONE_CHARMS = ALPHABET.map((letter, index) => {
+      const codePrefix = index < 4 ? '0005' : '0015';
+      const codeNumber = 27 + index;
+      const code = `${codePrefix}-${codeNumber}`;
+      const zipNumber = 2261 + index;
+      const filename = `IMG_${zipNumber}.PNG`;
+      return {
+        id: `premium-silver-rhinestone-${letter.toLowerCase()}`,
+        name: `${code} Silver ${letter}`,
+        displaySubtitle: `Bling Silver ${letter}`,
+        letterBadge: letter,
+        symbol: letter,
+        price: 80,
+        bg: 'transparent',
+        filename,
+        category: 'Premium Letters',
+      };
+    });
+
+    // Dangling & double-link silver charm items with realistic metallic link hardware
+    const DANGLING_CHARMS = [
+      {
+        id: 'dangle-magnetic-heart',
+        name: 'Magnetic Heart Link',
+        displaySubtitle: 'Double Link',
+        danglingKind: 'magnetic-heart',
+        symbol: '🤍',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-magnetic-pave-ball',
+        name: 'Crystal Pavé Ball Link',
+        displaySubtitle: 'Double Link',
+        danglingKind: 'pave-ball',
+        symbol: '🪩',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-jg0029-220-bow',
+        name: 'JG0029-220 Pink Bow',
+        displaySubtitle: 'Dangling Bow',
+        danglingKind: 'pink-bow',
+        symbol: '🎀',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-jg0029-229-cherries',
+        name: 'JG0029-229 Heart Cherries',
+        displaySubtitle: 'Dangling Cherries',
+        danglingKind: 'heart-cherries',
+        symbol: '🍒',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-xh0605-1-crystal-bow',
+        name: 'XH0605-1 Crystal Bow',
+        displaySubtitle: 'Dangling Ribbon',
+        danglingKind: 'crystal-bow',
+        symbol: '🎗️',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-jg0029-235-balloon-dog',
+        name: 'JG0029-235 Balloon Dog',
+        displaySubtitle: 'Dangling Dog',
+        danglingKind: 'balloon-dog',
+        symbol: '🐩',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-jg0029-233-shooting-star',
+        name: 'JG0029-233 Shooting Star',
+        displaySubtitle: 'Dangling Stars',
+        danglingKind: 'shooting-star',
+        symbol: '🌠',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-xh0605-10-butterfly',
+        name: 'XH0605-10 Star Butterfly',
+        displaySubtitle: 'Dangling Butterfly',
+        danglingKind: 'butterfly',
+        symbol: '🦋',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-xh0605-9-crescent-star',
+        name: 'XH0605-9 Pavé Moon',
+        displaySubtitle: 'Dangling Crescent',
+        danglingKind: 'pave-moon',
+        symbol: '🌙',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-xh0605-7-moon-stars',
+        name: 'XH0605-7 Cascading Stars',
+        displaySubtitle: 'Dangling Moon & Stars',
+        danglingKind: 'moon-stars',
+        symbol: '✨',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-pink-teardrop-moon',
+        name: 'Pink Teardrop Moon',
+        displaySubtitle: 'Dangling Crescent',
+        danglingKind: 'pink-teardrop-moon',
+        symbol: '🌙',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-blue-flower-drop',
+        name: 'Blue Flower Drop',
+        displaySubtitle: 'Dangling Blossom',
+        danglingKind: 'blue-flower-drop',
+        symbol: '💠',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-pink-pave-mermaid-tail',
+        name: 'Pink Pavé Mermaid Tail',
+        displaySubtitle: 'Dangling Tail',
+        danglingKind: 'pink-mermaid-tail',
+        symbol: '🧜‍♀️',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-double-pink-pave-hearts',
+        name: 'Double Pink Pavé Hearts',
+        displaySubtitle: 'Dangling Hearts',
+        danglingKind: 'double-pink-hearts',
+        symbol: '💕',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-black-cross',
+        name: 'Black Cross Drop',
+        displaySubtitle: 'Dangling Cross',
+        danglingKind: 'black-cross',
+        symbol: '✝️',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-pink-infinity',
+        name: 'Pink Pavé Infinity',
+        displaySubtitle: 'Dangling Infinity',
+        danglingKind: 'pink-infinity',
+        symbol: '♾️',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-pink-pave-starfish',
+        name: 'Pink Pavé Starfish',
+        displaySubtitle: 'Dangling Starfish',
+        danglingKind: 'pink-pave-starfish',
+        symbol: '⭐',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-clear-infinity',
+        name: 'Crystal Pavé Infinity',
+        displaySubtitle: 'Dangling Infinity',
+        danglingKind: 'clear-infinity',
+        symbol: '♾️',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+      {
+        id: 'dangle-pink-lash-eye',
+        name: 'Pink Lash Eye Link',
+        displaySubtitle: 'Dangling Eye',
+        danglingKind: 'pink-lash-eye',
+        symbol: '👁️',
+        price: 110,
+        bg: 'transparent',
+        category: 'Dangling',
+      },
+    ];
+
+    // BNW 9mm charm link items using the 10 uploaded photos cropped cleanly to their center artwork
+    const BNW_CHARMS = [
+      { id: 'bnw-img-2004', name: 'BNW #2004', displaySubtitle: 'IMG_2004.jpg', filename: 'IMG_2004.jpg', cropPreset: 'pinterest-top', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2005', name: 'BNW #2005', displaySubtitle: 'IMG_2005.jpg', filename: 'IMG_2005.jpg', cropPreset: 'pinterest-top', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2008', name: 'BNW #2008', displaySubtitle: 'IMG_2008.jpg', filename: 'IMG_2008.jpg', cropPreset: 'pinterest-top', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2010', name: 'BNW #2010', displaySubtitle: 'IMG_2010.jpg', filename: 'IMG_2010.jpg', cropPreset: 'pinterest-top', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2012', name: 'BNW #2012', displaySubtitle: 'IMG_2012.jpg', filename: 'IMG_2012.jpg', cropPreset: 'pinterest-middle', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2013', name: 'BNW #2013', displaySubtitle: 'IMG_2013.jpg', filename: 'IMG_2013.jpg', cropPreset: 'pinterest-middle', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2014', name: 'BNW #2014', displaySubtitle: 'IMG_2014.jpg', filename: 'IMG_2014.jpg', cropPreset: 'pinterest-middle', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2015', name: 'BNW #2015', displaySubtitle: 'IMG_2015.jpg', filename: 'IMG_2015.jpg', cropPreset: 'pinterest-middle', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2016', name: 'BNW #2016', displaySubtitle: 'IMG_2016.jpg', filename: 'IMG_2016.jpg', cropPreset: 'pinterest-middle', price: 95, bg: 'transparent', category: 'BNW' },
+      { id: 'bnw-img-2017', name: 'BNW #2017', displaySubtitle: 'IMG_2017.jpg', filename: 'IMG_2017.jpg', cropPreset: 'pinterest-middle', price: 95, bg: 'transparent', category: 'BNW' },
+    ];
+
+    // Charm catalog across categories
+    const CHARM_CATALOG = [
+      // BNW (Exact 56 BNW images from BNW.zip)
+      ...BNW_CHARMS,
+
+      // Plain 9mm Charm Links (Silver, Gold, Pink, Blue, Black)
+      { id: 'plain-silver', name: 'Plain Silver', plainColor: 'silver', symbol: '—', price: 75, bg: '#F4F7FA', category: 'Plain' },
+      { id: 'plain-gold', name: 'Plain Gold', plainColor: 'gold', symbol: '—', price: 85, bg: '#FDF8E8', category: 'Plain' },
+      { id: 'plain-pink', name: 'Plain Pink', plainColor: 'pink', symbol: '—', price: 85, bg: '#FFF0F5', category: 'Plain' },
+      { id: 'plain-blue', name: 'Plain Blue', plainColor: 'blue', symbol: '—', price: 85, bg: '#EFF7FF', category: 'Plain' },
+      { id: 'plain-black', name: 'Plain Black', plainColor: 'black', symbol: '—', price: 85, bg: '#F2F3F5', category: 'Plain' },
+
+      // Colors
+      { id: 'col-cherry', name: 'Cherry Red', symbol: '🍒', price: 45, bg: '#FDF1F0', category: 'Colors' },
+      { id: 'col-peach', name: 'Peach Glow', symbol: '🍑', price: 45, bg: '#FEF3EB', category: 'Colors' },
+      { id: 'col-butter', name: 'Butter Yellow', symbol: '🌼', price: 45, bg: '#FEF9E7', category: 'Colors' },
+      { id: 'col-matcha', name: 'Matcha Leaf', symbol: '🍵', price: 45, bg: '#F1F7F0', category: 'Colors' },
+      { id: 'col-sky', name: 'Sky Heart', symbol: '🩵', price: 45, bg: '#EFF7FC', category: 'Colors' },
+      { id: 'col-lilac', name: 'Lilac Gem', symbol: '💜', price: 45, bg: '#F6F0FC', category: 'Colors' },
+
+      // Standard Letters (Engraving-A .. Engraving-Z)
+      ...STANDARD_ENGRAVING_CHARMS,
+
+      // Premium Letters (Silver A-Z Rhinestone Charms + IMG_2261.PNG..IMG_2286.PNG local support)
+      ...SILVER_RHINESTONE_CHARMS,
+
+      // Dangling (Silver dangling & magnetic double-link charms)
+      ...DANGLING_CHARMS,
+    ];
+
+    // Builder state
+    const state = {
+      baseLinks: 18,
+      metalFinish: 'silver',
+      placedCharms: [],
+      selectedPlacedIndex: null,
+      activeCategory: 'BNW',
+      searchQuery: '',
+      zoom: 1,
+      autoCropBg: true,
+      drawerOpen: false,
+    };
+
+    const processedCharmImageCache = new Map();
+
+    // Cached DOM references
+    const dom = {
+      toggleGuideBtn: document.getElementById('toggleGuideBtn'),
+      sizingGuidePanel: document.getElementById('sizingGuidePanel'),
+      headerCopyOrderBtn: document.getElementById('headerCopyOrderBtn'),
+      finishSilverBtn: document.getElementById('finishSilverBtn'),
+      finishGoldBtn: document.getElementById('finishGoldBtn'),
+      finishPinkBtn: document.getElementById('finishPinkBtn'),
+      finishBlueBtn: document.getElementById('finishBlueBtn'),
+      finishBlackBtn: document.getElementById('finishBlackBtn'),
+      canvasCharmCount: document.getElementById('canvasCharmCount'),
+      centerAlignBtn: document.getElementById('centerAlignBtn'),
+      clearAllBtn: document.getElementById('clearAllBtn'),
+      canvasCopyBtn: document.getElementById('canvasCopyBtn'),
+      zoomOutBtn: document.getElementById('zoomOutBtn'),
+      zoomResetBtn: document.getElementById('zoomResetBtn'),
+      zoomInBtn: document.getElementById('zoomInBtn'),
+      zoomLabel: document.getElementById('zoomLabel'),
+      baseLinkHint: document.getElementById('baseLinkHint'),
+      placedCharmActionBar: document.getElementById('placedCharmActionBar'),
+      selectedPlacedCharmName: document.getElementById('selectedPlacedCharmName'),
+      removeSelectedCharmBtn: document.getElementById('removeSelectedCharmBtn'),
+      deselectCharmBtn: document.getElementById('deselectCharmBtn'),
+      canvasScrollViewport: document.getElementById('canvasScrollViewport'),
+      braceletZoomWrapper: document.getElementById('braceletZoomWrapper'),
+      braceletStrip: document.getElementById('braceletStrip'),
+      sequenceStatusText: document.getElementById('sequenceStatusText'),
+      canvasLiveTotal: document.getElementById('canvasLiveTotal'),
+      autoCropBgToggleBtn: document.getElementById('autoCropBgToggleBtn'),
+      autoCropBgStatus: document.getElementById('autoCropBgStatus'),
+      localCharmFilesInput: document.getElementById('localCharmFilesInput'),
+      charmSearchInput: document.getElementById('charmSearchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      categoryPillsBar: document.getElementById('categoryPillsBar'),
+      charmGrid: document.getElementById('charmGrid'),
+      orderDetailsDrawer: document.getElementById('orderDetailsDrawer'),
+      orderSummaryTextPreview: document.getElementById('orderSummaryTextPreview'),
+      closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+      footerCharmCount: document.getElementById('footerCharmCount'),
+      footerBaseLinks: document.getElementById('footerBaseLinks'),
+      footerTotalPrice: document.getElementById('footerTotalPrice'),
+      toggleOrderDrawerBtn: document.getElementById('toggleOrderDrawerBtn'),
+      footerCopyOrderBtn: document.getElementById('footerCopyOrderBtn'),
+      toastMessage: document.getElementById('toastMessage'),
+    };
+
+    let toastTimerId = null;
+
+    // Displays a non-blocking floating toast message (never uses alert/confirm)
+    function showToast(message) {
+      if (!dom.toastMessage) return;
+      dom.toastMessage.textContent = message;
+      dom.toastMessage.classList.remove('hidden', 'toast-active');
+      void dom.toastMessage.offsetWidth;
+      dom.toastMessage.classList.add('toast-active');
+
+      if (toastTimerId) {
+        clearTimeout(toastTimerId);
+      }
+      toastTimerId = setTimeout(() => {
+        dom.toastMessage.classList.add('hidden');
+        dom.toastMessage.classList.remove('toast-active');
+      }, 2400);
+    }
+
+    // Calculates total base bracelet price for the selected finish and link count
+    function getBaseBraceletPrice() {
+      const baseInfo = BASE_LINK_PRICING[state.baseLinks] || BASE_LINK_PRICING[16];
+      const finishBase = METAL_FINISH_BASE_PRICE[state.metalFinish] ?? METAL_FINISH_BASE_PRICE.silver;
+      return finishBase + (baseInfo.addOnPrice || 0);
+    }
+
+    // Calculates total bracelet price (base links + added charms)
+    function calculateTotalPHP() {
+      const charmsTotal = state.placedCharms.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      return getBaseBraceletPrice() + charmsTotal;
+    }
+
+    // Builds plain-text order summary for copying into DM or checkout
+    function buildOrderSummaryText() {
+      const baseInfo = BASE_LINK_PRICING[state.baseLinks] || BASE_LINK_PRICING[16];
+      const basePrice = getBaseBraceletPrice();
+      const total = calculateTotalPHP();
+      const finishNames = {
+        silver: 'Silver',
+        gold: 'Gold',
+        pink: 'Pink',
+        blue: 'Blue',
+        black: 'Black',
+      };
+      const finishLabel = finishNames[state.metalFinish] || 'Silver';
+      const lines = [
+        'Unkmarkd.tg — Italian Charm Bracelet Order',
+        `Finish: ${finishLabel}`,
+        `Base: ${baseInfo.label} (${baseInfo.wrist}, ${finishLabel}) — ${formatPHP(basePrice)}`,
+      ];
+
+      if (state.placedCharms.length === 0) {
+        lines.push('Charms: None added yet');
+      } else {
+        lines.push(`Charms (${state.placedCharms.length} in sequence):`);
+        state.placedCharms.forEach((charm, idx) => {
+          lines.push(`  ${idx + 1}. ${charm.name} — ${formatPHP(charm.price)}`);
+        });
+      }
+
+      lines.push(`Total: ${formatPHP(total)}`);
+      return lines.join('\n');
+    }
+
+    // Copies the order summary to the clipboard with fallback for restricted iframes
+    function copyOrderSummary() {
+      const text = buildOrderSummaryText();
+      try {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        tempArea.setAttribute('readonly', '');
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempArea);
+
+        if (copied) {
+          showToast('Order summary copied! Paste it into your DM.');
+          return;
+        }
+      } catch (_) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast('Order summary copied! Paste it into your DM.'))
+          .catch(() => showToast('Could not copy automatically. Open Details to copy.'));
+      } else {
+        showToast('Open Details to view and copy your order summary.');
+      }
+    }
+
+    // Returns metallic stop colors for silver, gold, pink, blue, and black finishes
+    function getCharmFinishPalette(finish) {
+      switch (finish) {
+        case 'gold':
+          return {
+            top: '#FFF3BD',
+            mid: '#E6BC5A',
+            bot: '#9E731E',
+            stroke: '#7A5612',
+            groove: '#F5DA8A',
+          };
+        case 'pink':
+          return {
+            top: '#FFE4EE',
+            mid: '#F4A6C2',
+            bot: '#B85C7E',
+            stroke: '#8B3E5B',
+            groove: '#FAD0DF',
+          };
+        case 'blue':
+          return {
+            top: '#E0F1FF',
+            mid: '#8BC3F2',
+            bot: '#437FB8',
+            stroke: '#2C5B88',
+            groove: '#CBE7FF',
+          };
+        case 'black':
+          return {
+            top: '#7B818A',
+            mid: '#3B3F46',
+            bot: '#17191C',
+            stroke: '#101214',
+            groove: '#525760',
+          };
+        case 'silver':
+        default:
+          return {
+            top: '#FFFFFF',
+            mid: '#CBD5E1',
+            bot: '#64748B',
+            stroke: '#475569',
+            groove: '#E2E8F0',
+          };
+      }
+    }
+
+    // Renders a silver Italian charm link with a pavé rhinestone initial badge and bling sparkles
+    function renderPremiumLetterSvg(letter, w, h, uid) {
+      const pal = getCharmFinishPalette('silver');
+      return `
+        <svg
+          width="${w}"
+          height="${h}"
+          viewBox="0 0 104 82"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="solo-charm-frame select-none"
+        >
+          <defs>
+            <linearGradient id="prm-let-${uid}" x1="52" y1="12" x2="52" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D6DEE8" />
+              <stop offset="18%" stop-color="#FFFFFF" />
+              <stop offset="36%" stop-color="#B6C1CE" />
+              <stop offset="52%" stop-color="#EEF3F8" />
+              <stop offset="82%" stop-color="#A8B4C2" />
+              <stop offset="100%" stop-color="#7D8998" />
+            </linearGradient>
+            <radialGradient id="prm-gem-${uid}" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#E7F1FC" />
+              <stop offset="100%" stop-color="#9BA8B8" />
+            </radialGradient>
+          </defs>
+          <!-- Realistic 9mm Italian link with top/bottom folded rails and silver center plate -->
+          <rect x="13" y="13" width="78" height="12" rx="4" fill="url(#prm-let-${uid})" stroke="#5C6673" stroke-width="1.4" />
+          <rect x="13" y="57" width="78" height="12" rx="4" fill="url(#prm-let-${uid})" stroke="#5C6673" stroke-width="1.4" />
+          <rect x="12" y="22" width="80" height="38" rx="6" fill="url(#prm-let-${uid})" stroke="#525B68" stroke-width="1.65" />
+          <!-- Rhinestone-studded bold letter -->
+          <text
+            x="52"
+            y="43"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="url(#prm-gem-${uid})"
+            stroke="#3B434E"
+            stroke-width="1.35"
+            font-size="33"
+            font-weight="900"
+            font-family="'Arial Black', Impact, 'Inter', sans-serif"
+          >${letter}</text>
+          <!-- Sparkly crystal dots & 4-point diamond bling stars -->
+          <circle cx="46" cy="31" r="2.2" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.6" />
+          <circle cx="53" cy="36" r="2.2" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.6" />
+          <circle cx="48" cy="43" r="2.4" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.6" />
+          <circle cx="56" cy="48" r="2.2" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.6" />
+          <circle cx="47" cy="53" r="2.2" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.6" />
+          <circle cx="62" cy="35" r="1.8" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.55" />
+          <circle cx="63" cy="49" r="1.8" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.55" />
+          <path d="M27 29 L28.4 32.6 L32 34 L28.4 35.4 L27 39 L25.6 35.4 L22 34 L25.6 32.6 Z" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.55" />
+          <path d="M77 45 L78.2 47.8 L81 49 L78.2 50.2 L77 53 L75.8 50.2 L73 49 L75.8 47.8 Z" fill="#FFFFFF" stroke="#7D8998" stroke-width="0.55" />
+        </svg>
+      `;
+    }
+
+    // Renders a silver Italian charm link with a calligraphy engraved letter
+    function renderStandardEngravingSvg(letter, w, h, uid) {
+      const pal = getCharmFinishPalette('silver');
+      return `
+        <svg
+          width="${w}"
+          height="${h}"
+          viewBox="0 0 104 82"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="solo-charm-frame select-none"
+        >
+          <defs>
+            <linearGradient id="std-let-${uid}" x1="52" y1="12" x2="52" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D5DDE7" />
+              <stop offset="18%" stop-color="#FFFFFF" />
+              <stop offset="36%" stop-color="#B5C0CD" />
+              <stop offset="52%" stop-color="#F2F6FA" />
+              <stop offset="82%" stop-color="#A7B3C1" />
+              <stop offset="100%" stop-color="#7B8796" />
+            </linearGradient>
+          </defs>
+          <!-- Realistic 9mm Italian link with top/bottom folded rails and silver center plate -->
+          <rect x="13" y="13" width="78" height="12" rx="4" fill="url(#std-let-${uid})" stroke="#5C6673" stroke-width="1.4" />
+          <rect x="13" y="57" width="78" height="12" rx="4" fill="url(#std-let-${uid})" stroke="#5C6673" stroke-width="1.4" />
+          <rect x="12" y="22" width="80" height="38" rx="6" fill="url(#std-let-${uid})" stroke="#525B68" stroke-width="1.65" />
+          <text
+            x="52"
+            y="43"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#141416"
+            font-size="33"
+            font-style="italic"
+            font-weight="700"
+            font-family="'Snell Roundhand', 'Brush Script MT', 'Lucida Calligraphy', 'Apple Chancery', Georgia, cursive"
+          >${letter}</text>
+        </svg>
+      `;
+    }
+
+// Builds rich metallic 3D SVG artwork for Dangling & double-link silver charms with transparent background
+    function renderDanglingCharmSvg(kind, w, h, uid) {
+      const linkGrad = `
+        <linearGradient id="d-sil-${uid}" x1="18" y1="10" x2="94" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="22%" stop-color="#E6EDF5" />
+          <stop offset="56%" stop-color="#B9C4D0" />
+          <stop offset="86%" stop-color="#7E8A99" />
+          <stop offset="100%" stop-color="#A8B3C0" />
+        </linearGradient>
+        <linearGradient id="d-metal-dark-${uid}" x1="56" y1="30" x2="56" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#D7E0EA" />
+          <stop offset="55%" stop-color="#96A1AF" />
+          <stop offset="100%" stop-color="#646E7C" />
+        </linearGradient>
+        <radialGradient id="d-sparkle-${uid}" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="48%" stop-color="#E7F1FC" />
+          <stop offset="100%" stop-color="#9BA8B8" />
+        </radialGradient>
+      `;
+
+      const baseLinkTop = (cx = 56, cy = 19, bw = 38, bh = 20) => `
+        <g>
+          <rect x="${cx - bw / 2}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="5" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.5" />
+          <rect x="${cx - bw / 2 + 3.5}" y="${cy - bh / 2 + 4.5}" width="${bw - 7}" height="${bh - 9}" rx="2.8" fill="#F8FBFF" fill-opacity="0.62" stroke="#7A8594" stroke-width="0.9" />
+          <line x1="${cx - bw / 2 + 2}" y1="${cy}" x2="${cx + bw / 2 - 2}" y2="${cy}" stroke="#687280" stroke-width="0.7" stroke-opacity="0.45" />
+        </g>
+      `;
+
+      const jumpRing = (cx, cy, r = 5.2) => `
+        <g>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5A6472" stroke-width="2.5" />
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#F4F8FC" stroke-width="1.15" />
+        </g>
+      `;
+
+      const dangleChain = (x1, y1, x2, y2, links = 3) => {
+        let parts = '';
+        for (let i = 1; i <= links; i++) {
+          const t = i / (links + 1);
+          const lx = x1 + (x2 - x1) * t;
+          const ly = y1 + (y2 - y1) * t;
+          parts += `<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="2.1" ry="2.8" fill="none" stroke="#646E7C" stroke-width="1.35" />`;
+        }
+        return parts;
+      };
+
+      let motif = '';
+      switch (kind) {
+        case 'magnetic-heart':
+          motif = `
+            ${baseLinkTop(31, 29, 34, 22)}
+            ${baseLinkTop(81, 29, 34, 22)}
+            ${jumpRing(43, 39, 5.2)}
+            ${jumpRing(69, 39, 5.2)}
+            <path d="M56 72 C41 61 35 51 41 43 C45 38 53 40 56 46 C59 40 67 38 71 43 C77 51 71 61 56 72 Z" fill="url(#d-sparkle-${uid})" stroke="#5E6875" stroke-width="1.55" />
+            <line x1="56" y1="46" x2="56" y2="71.5" stroke="#687280" stroke-width="1.15" />
+            <circle cx="48" cy="49" r="1.5" fill="#FFFFFF" />
+            <circle cx="64" cy="49" r="1.5" fill="#FFFFFF" />
+          `;
+          break;
+        case 'pave-ball':
+          motif = `
+            ${baseLinkTop(31, 29, 34, 22)}
+            ${baseLinkTop(81, 29, 34, 22)}
+            ${jumpRing(43, 40, 5.2)}
+            ${jumpRing(69, 40, 5.2)}
+            <circle cx="56" cy="54" r="14.5" fill="url(#d-metal-dark-${uid})" stroke="#5E6875" stroke-width="1.55" />
+            <circle cx="56" cy="54" r="11.5" fill="url(#d-sparkle-${uid})" opacity="0.7" />
+            <circle cx="50.5" cy="49.5" r="2.1" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+            <circle cx="56" cy="47.5" r="2.1" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+            <circle cx="61.5" cy="49.5" r="2.1" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+            <circle cx="50.5" cy="55.5" r="2.1" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+            <circle cx="56" cy="55.5" r="2.3" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+            <circle cx="61.5" cy="55.5" r="2.1" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+            <circle cx="56" cy="61.5" r="2" fill="#FFFFFF" stroke="#8A96A6" stroke-width="0.5" />
+          `;
+          break;
+        case 'pink-bow':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M56 42 C45 32 32 36 34 46 C36 53 47 50 56 44 C65 50 76 53 78 46 C80 36 67 32 56 42 Z" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.5" />
+            <path d="M53 46 L42 69 L48 72 L56 50 L64 72 L70 69 L59 46 Z" fill="url(#d-metal-dark-${uid})" stroke="#5E6875" stroke-width="1.4" />
+            <circle cx="56" cy="43.5" r="4.8" fill="#F497B6" stroke="#8C435E" stroke-width="1.2" />
+            <circle cx="54.5" cy="42" r="1.4" fill="#FFFFFF" />
+          `;
+          break;
+        case 'heart-cherries':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            ${dangleChain(56, 35, 43, 56, 2)}
+            ${dangleChain(56, 35, 69, 56, 2)}
+            <path d="M43 72 C35 66 33 58 39 55 C42 53 43 56 43 58 C43 56 44 53 47 55 C53 58 51 66 43 72 Z" fill="#F6B5CB" stroke="#5E6875" stroke-width="1.5" />
+            <path d="M69 72 C61 66 59 58 65 55 C68 53 69 56 69 58 C69 56 70 53 73 55 C79 58 77 66 69 72 Z" fill="#F6B5CB" stroke="#5E6875" stroke-width="1.5" />
+            <circle cx="40" cy="59" r="1.5" fill="#FFFFFF" />
+            <circle cx="66" cy="59" r="1.5" fill="#FFFFFF" />
+          `;
+          break;
+        case 'crystal-bow':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <polygon points="54,43 33,35 36,53" fill="url(#d-sparkle-${uid})" stroke="#5E6875" stroke-width="1.5" />
+            <polygon points="58,43 79,35 76,53" fill="url(#d-sparkle-${uid})" stroke="#5E6875" stroke-width="1.5" />
+            <path d="M54 46 Q46 61 44 71" stroke="url(#d-sil-${uid})" stroke-width="3.4" stroke-linecap="round" fill="none" />
+            <path d="M54 46 Q46 61 44 71" stroke="#5E6875" stroke-width="1" stroke-linecap="round" fill="none" />
+            <path d="M58 46 Q66 63 68 75" stroke="url(#d-sil-${uid})" stroke-width="3.4" stroke-linecap="round" fill="none" />
+            <path d="M58 46 Q66 63 68 75" stroke="#5E6875" stroke-width="1" stroke-linecap="round" fill="none" />
+            <circle cx="56" cy="44" r="5" fill="#FFFFFF" stroke="#5E6875" stroke-width="1.35" />
+          `;
+          break;
+        case 'balloon-dog':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <ellipse cx="56" cy="43" rx="8.5" ry="6" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.45" />
+            <ellipse cx="44" cy="54" rx="10.5" ry="5.5" transform="rotate(-24 44 54)" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.45" />
+            <ellipse cx="68" cy="54" rx="10.5" ry="5.5" transform="rotate(24 68 54)" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.45" />
+            <ellipse cx="49" cy="66" rx="5.5" ry="9" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.45" />
+            <ellipse cx="63" cy="66" rx="5.5" ry="9" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.45" />
+            <circle cx="56" cy="43" r="2.2" fill="#F29CB8" />
+            <circle cx="67" cy="54" r="2.2" fill="#F29CB8" />
+            <circle cx="49" cy="66" r="2.2" fill="#F29CB8" />
+          `;
+          break;
+        case 'shooting-star':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <polygon points="56,37 59.8,45 68,46 61.8,51.8 63.5,60 56,55.8 48.5,60 50.2,51.8 44,46 52.2,45" fill="url(#d-sparkle-${uid})" stroke="#5E6875" stroke-width="1.5" />
+            ${dangleChain(48, 56, 43, 62, 1)}
+            ${dangleChain(64, 56, 69, 62, 1)}
+            <polygon points="43,61 45.2,65.2 49.8,65.8 46.2,69 47.2,73.5 43,71 38.8,73.5 39.8,69 36.2,65.8 40.8,65.2" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.25" />
+            <polygon points="69,61 71.2,65.2 75.8,65.8 72.2,69 73.2,73.5 69,71 64.8,73.5 65.8,69 62.2,65.8 66.8,65.2" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.25" />
+          `;
+          break;
+        case 'butterfly':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M56 48 C43 34 27 39 33 52 C36 57 46 55 54 52 C45 58 40 68 48 73 C53 76 55 64 56 54 C57 64 59 76 64 73 C72 68 67 58 58 52 C66 55 76 57 79 52 C85 39 69 34 56 48 Z" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.5" />
+            <ellipse cx="56" cy="52" rx="3.2" ry="11" fill="url(#d-metal-dark-${uid})" stroke="#5E6875" stroke-width="1.1" />
+            <circle cx="56" cy="45" r="2.2" fill="#FFFFFF" />
+          `;
+          break;
+        case 'pave-moon':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M64 39 C50 39 41 49 41 61 C41 71 51 77 63 75 C55 72 51 66 51 59 C51 51 56 43 64 39 Z" fill="url(#d-sparkle-${uid})" stroke="#5E6875" stroke-width="1.5" />
+            <polygon points="65,57 67.5,62 73,62.8 69,66.6 70,72 65,69.3 60,72 61,66.6 57,62.8 62.5,62" fill="url(#d-sil-${uid})" stroke="#5E6875" stroke-width="1.25" />
+          `;
+          break;
+        case 'pink-teardrop-moon':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M66 36 C51 36 42 46 42 58 C42 69 51 76 65 74 C56 71 51 65 51 57 C51 48 57 40 66 36 Z" fill="#F6B8CE" stroke="#5E6875" stroke-width="1.5" />
+            <path d="M66 47 L63 55 L68 55 L64 63" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          `;
+          break;
+        case 'blue-flower-drop':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <circle cx="56" cy="44" r="7.5" fill="#9BC6F2" stroke="#5A7696" stroke-width="1.35" />
+            <circle cx="46" cy="52" r="7.5" fill="#9BC6F2" stroke="#5A7696" stroke-width="1.35" />
+            <circle cx="66" cy="52" r="7.5" fill="#9BC6F2" stroke="#5A7696" stroke-width="1.35" />
+            <circle cx="50" cy="63" r="7.5" fill="#9BC6F2" stroke="#5A7696" stroke-width="1.35" />
+            <circle cx="62" cy="63" r="7.5" fill="#9BC6F2" stroke="#5A7696" stroke-width="1.35" />
+            <circle cx="56" cy="54" r="4.8" fill="#FFFFFF" stroke="#5A7696" stroke-width="1.2" />
+          `;
+          break;
+        case 'pink-mermaid-tail':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M56 37 C52 46 51 54 53 62 L41 72 C46 76 53 73 56 66 C59 73 66 76 71 72 L59 62 C61 54 60 46 56 37 Z" fill="#F4A8C3" stroke="#5E6875" stroke-width="1.5" />
+            <circle cx="56" cy="53" r="2.2" fill="#FFFFFF" />
+            <circle cx="55" cy="60" r="2.2" fill="#FFFFFF" />
+          `;
+          break;
+        case 'double-pink-hearts':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            ${dangleChain(56, 35, 64, 52, 2)}
+            <path d="M47 55 C39 49 37 43 41 40 C44 38 46 40 47 42 C48 40 50 38 53 40 C57 43 55 49 47 55 Z" fill="#F5B2C9" stroke="#5E6875" stroke-width="1.45" />
+            <path d="M64 73 C54 65 51 57 56 53 C60 50 63 53 64 56 C65 53 68 50 72 53 C77 57 74 65 64 73 Z" fill="#F5B2C9" stroke="#5E6875" stroke-width="1.5" />
+          `;
+          break;
+        case 'black-cross':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M52 37 H60 V48 H70 V56 H60 V75 H52 V56 H42 V48 H52 Z" fill="#23262B" stroke="#5E6875" stroke-width="1.45" stroke-linejoin="round" />
+          `;
+          break;
+        case 'pink-infinity':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M56 54 C50 45 36 45 36 55 C36 65 50 65 56 54 C62 43 76 43 76 53 C76 63 62 63 56 54 Z" stroke="#E98EB0" stroke-width="5.5" fill="none" stroke-linecap="round" />
+            <path d="M56 54 C50 45 36 45 36 55 C36 65 50 65 56 54 C62 43 76 43 76 53 C76 63 62 63 56 54 Z" stroke="#5E6875" stroke-width="1.25" fill="none" />
+          `;
+          break;
+        case 'pink-pave-starfish':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <polygon points="56,36 61,48 74,49 64,57 67,70 56,63 45,70 48,57 38,49 51,48" fill="#F4A8C3" stroke="#5E6875" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="56" cy="53" r="2.2" fill="#FFFFFF" />
+            <circle cx="56" cy="44" r="1.6" fill="#FFFFFF" />
+            <circle cx="48" cy="52" r="1.6" fill="#FFFFFF" />
+            <circle cx="64" cy="52" r="1.6" fill="#FFFFFF" />
+          `;
+          break;
+        case 'pastel-starfish':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M56 37 C59 44 62 48 72 49 C64 54 63 58 66 70 C59 65 56 64 56 64 C56 64 53 65 46 70 C49 58 48 54 40 49 C50 48 53 44 56 37 Z" fill="#F9CADB" stroke="#6E7885" stroke-width="1.5" stroke-linejoin="round" />
+          `;
+          break;
+        case 'clear-infinity':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M56 54 C50 45 36 45 36 55 C36 65 50 65 56 54 C62 43 76 43 76 53 C76 63 62 63 56 54 Z" stroke="#DCEAFB" stroke-width="5.5" fill="none" stroke-linecap="round" />
+            <path d="M56 54 C50 45 36 45 36 55 C36 65 50 65 56 54 C62 43 76 43 76 53 C76 63 62 63 56 54 Z" stroke="#5E6875" stroke-width="1.35" fill="none" />
+            <circle cx="43" cy="55" r="1.7" fill="#FFFFFF" />
+            <circle cx="69" cy="53" r="1.7" fill="#FFFFFF" />
+          `;
+          break;
+        case 'pink-lash-eye':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M36 55 Q56 40 76 55 Q56 70 36 55 Z" fill="#FFE3EE" stroke="#5E6875" stroke-width="1.5" />
+            <circle cx="56" cy="55" r="6.5" fill="#E67DA3" stroke="#5E6875" stroke-width="1.25" />
+            <circle cx="56" cy="55" r="2.6" fill="#231F1E" />
+            <line x1="43" y1="49" x2="39" y2="43" stroke="#5A6370" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="56" y1="45" x2="56" y2="38" stroke="#5A6370" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="69" y1="49" x2="73" y2="43" stroke="#5A6370" stroke-width="1.5" stroke-linecap="round" />
+          `;
+          break;
+        case 'pink-jellyfish':
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <path d="M40 53 C40 42 72 42 72 53 Z" fill="#F4A8C3" stroke="#5E6875" stroke-width="1.5" />
+            <path d="M45 53 Q42 63 46 74" stroke="#F4A8C3" stroke-width="2.4" fill="none" stroke-linecap="round" />
+            <path d="M52 53 Q55 64 51 76" stroke="#5E6875" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            <path d="M60 53 Q57 64 61 76" stroke="#F4A8C3" stroke-width="2.4" fill="none" stroke-linecap="round" />
+            <path d="M67 53 Q70 63 66 74" stroke="#5E6875" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          `;
+          break;
+        default:
+          motif = `
+            ${baseLinkTop(56, 18, 36, 20)}
+            ${jumpRing(56, 31, 4.8)}
+            <circle cx="56" cy="56" r="12" fill="url(#d-sparkle-${uid})" stroke="#5E6875" stroke-width="1.5" />
+          `;
+          break;
+      }
+
+      return `
+        <svg
+          width="${w}"
+          height="${h}"
+          viewBox="0 0 112 88"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="solo-charm-frame select-none"
+        >
+          <defs>
+            ${linkGrad}
+          </defs>
+          ${motif}
+        </svg>
+      `;
+    }
+
+    // Builds a realistic silver link visual with monochrome BNW graphic motif for BNW charms
+    function renderBnwLinkSvg(bnwKind, w, h, uid) {
+      const pal = getCharmFinishPalette('silver');
+      let motif = '';
+
+      switch (bnwKind) {
+        case 'bnw-two-cats':
+          motif = `
+            <circle cx="41" cy="43" r="6.5" fill="#1C1C1E" />
+            <polygon points="35.5,39 36.5,33 41,37.5" fill="#1C1C1E" />
+            <polygon points="46.5,39 45.5,33 41,37.5" fill="#1C1C1E" />
+            <ellipse cx="41" cy="51" rx="5" ry="4.5" fill="#1C1C1E" />
+            <circle cx="62" cy="44" r="6" fill="#2A2A2D" />
+            <polygon points="57,40 58,34.5 62,38.8" fill="#2A2A2D" />
+            <polygon points="67,40 66,34.5 62,38.8" fill="#2A2A2D" />
+            <ellipse cx="62" cy="51.5" rx="4.5" ry="4" fill="#2A2A2D" />
+          `;
+          break;
+        case 'bnw-hundred-bill':
+          motif = `
+            <rect x="29" y="29" width="46" height="24" rx="3" fill="#EAECEB" stroke="#232325" stroke-width="1.5" />
+            <circle cx="52" cy="41" r="6.5" fill="#CFCFCF" stroke="#38383A" stroke-width="1" />
+            <text x="36" y="38" fill="#1E1E20" font-size="6.5" font-weight="800" font-family="Inter, sans-serif">100</text>
+            <text x="61" y="47" fill="#1E1E20" font-size="6.5" font-weight="800" font-family="Inter, sans-serif">100</text>
+          `;
+          break;
+        case 'bnw-leopard-eyes':
+          motif = `
+            <path d="M27 41 Q39 32 51 41 Q39 50 27 41 Z" fill="#19191B" />
+            <circle cx="39" cy="41" r="3.4" fill="#F5F5F5" />
+            <circle cx="39" cy="41" r="1.5" fill="#141416" />
+            <path d="M53 41 Q65 32 77 41 Q65 50 53 41 Z" fill="#19191B" />
+            <circle cx="65" cy="41" r="3.4" fill="#F5F5F5" />
+            <circle cx="65" cy="41" r="1.5" fill="#141416" />
+          `;
+          break;
+        case 'bnw-sports-car':
+          motif = `
+            <path d="M27 45 L35 38 L55 37 L74 41 L78 46 L27 47 Z" fill="#222225" />
+            <path d="M40 38.5 L53 38 L57 41.5 L37 41.5 Z" fill="#DCE1E7" />
+            <circle cx="38" cy="47.5" r="4.5" fill="#121214" stroke="#CBD2DC" stroke-width="1.2" />
+            <circle cx="67" cy="47.5" r="4.5" fill="#121214" stroke="#CBD2DC" stroke-width="1.2" />
+          `;
+          break;
+        case 'bnw-creation-hands':
+          motif = `
+            <path d="M25 36 Q37 36 45 39 L48 41 L43 44 Q35 42 25 42 Z" fill="#222225" />
+            <path d="M79 45 Q66 44 58 41 L55 39 L60 36 Q68 38 79 39 Z" fill="#3B3B3F" />
+            <circle cx="51.5" cy="40" r="1.4" fill="#171717" />
+          `;
+          break;
+        case 'bnw-moon-phases':
+          motif = `
+            <circle cx="30" cy="41" r="4.2" fill="#202022" />
+            <path d="M40.5 36.8 A4.2 4.2 0 1 0 40.5 45.2 A3.2 4.2 0 1 1 40.5 36.8 Z" fill="#202022" />
+            <path d="M52 36.8 A4.2 4.2 0 1 0 52 45.2 A2.1 4.2 0 1 0 52 36.8 Z" fill="#202022" />
+            <path d="M63.5 36.8 A4.2 4.2 0 1 1 63.5 45.2 A3.2 4.2 0 1 0 63.5 36.8 Z" fill="#202022" />
+            <circle cx="74" cy="41" r="4.2" fill="#E6E9EE" stroke="#202022" stroke-width="1.2" />
+          `;
+          break;
+        case 'bnw-galaxy-evolution':
+          motif = `
+            <path d="M34 45 C34 35 46 31 53 38 C59 44 54 53 46 51 C40 49 41 42 46 42" stroke="#1C1C1E" stroke-width="2" fill="none" stroke-linecap="round" />
+            <circle cx="67" cy="41" r="7" fill="#1C1C1E" />
+            <circle cx="65" cy="39" r="1.5" fill="#F4F6F9" />
+            <circle cx="69" cy="43" r="1.2" fill="#F4F6F9" />
+          `;
+          break;
+        case 'bnw-custom-image':
+          motif = `
+            <rect x="31" y="30" width="42" height="22" rx="3" fill="#252528" />
+            <circle cx="43" cy="37" r="3" fill="#EAECEF" />
+            <path d="M34 49 L45 40 L53 46 L60 39 L70 49 Z" fill="#D5DBE2" />
+          `;
+          break;
+        case 'bnw-leopard-panther':
+          motif = `
+            <ellipse cx="38" cy="41" rx="7" ry="5.2" fill="#D8DCE2" stroke="#232325" stroke-width="1.3" />
+            <circle cx="36" cy="39" r="1.4" fill="#1E1E20" />
+            <circle cx="40" cy="42" r="1.5" fill="#1E1E20" />
+            <path d="M51 47 Q57 35 67 36 Q74 37 76 44 L69 45 L64 49 L51 49 Z" fill="#18181A" />
+          `;
+          break;
+        case 'bnw-three-lips':
+        default:
+          motif = `
+            <path d="M27 36 Q33 32 39 36 Q45 32 51 36 Q39 43 27 36 Z" fill="#1B1B1D" />
+            <path d="M53 46 Q59 42 65 46 Q71 42 77 46 Q65 53 53 46 Z" fill="#1B1B1D" />
+            <path d="M40 48 Q46 44 52 48 Q58 44 64 48 Q52 55 40 48 Z" fill="#3C3C40" />
+          `;
+          break;
+      }
+
+      return `
+        <svg
+          width="${w}"
+          height="${h}"
+          viewBox="0 0 104 82"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="solo-charm-frame select-none"
+        >
+          <defs>
+            <linearGradient id="bnw-sil-${uid}" x1="12" y1="14" x2="92" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${pal.top}" />
+              <stop offset="50%" stop-color="${pal.mid}" />
+              <stop offset="100%" stop-color="${pal.bot}" />
+            </linearGradient>
+            <linearGradient id="bnw-face-${uid}" x1="52" y1="22" x2="52" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F8F9FA" />
+              <stop offset="55%" stop-color="#E5E9EF" />
+              <stop offset="100%" stop-color="#C8D0DA" />
+            </linearGradient>
+          </defs>
+          <rect x="14" y="13" width="76" height="56" rx="8" fill="url(#bnw-sil-${uid})" stroke="${pal.stroke}" stroke-width="1.8" />
+          <rect x="19" y="22" width="66" height="38" rx="5" fill="url(#bnw-face-${uid})" stroke="${pal.stroke}" stroke-width="1.1" />
+          ${motif}
+        </svg>
+      `;
+    }
+
+    // Renders a solo charm link with zero white background box so it blends onto any surface
+    function renderCharmVisual(charm, isStrip = false) {
+      const w = isStrip ? 62 : 76;
+      const h = isStrip ? 50 : 62;
+      const uid = `${charm.id}-${isStrip ? 'strip' : 'card'}`;
+      const isSteadySilver =
+        charm.category === 'Standard Letters' ||
+        charm.category === 'Premium Letters' ||
+        charm.category === 'Dangling';
+      const activeFinish = charm.plainColor
+        ? charm.plainColor
+        : isSteadySilver
+        ? 'silver'
+        : (state.metalFinish || 'silver');
+      const pal = getCharmFinishPalette(activeFinish);
+      const isNonSilverStrip = isStrip && !isSteadySilver && activeFinish !== 'silver';
+      const finishFilterStyle = isNonSilverStrip
+        ? activeFinish === 'gold'
+          ? 'filter: sepia(0.55) saturate(1.85) hue-rotate(-8deg);'
+          : activeFinish === 'pink'
+          ? 'filter: sepia(0.45) saturate(2.1) hue-rotate(295deg);'
+          : activeFinish === 'blue'
+          ? 'filter: sepia(0.45) saturate(1.9) hue-rotate(175deg);'
+          : 'filter: brightness(0.45) contrast(1.25);'
+        : '';
+
+      if (state.autoCropBg) {
+        const processedSrc = processedCharmImageCache.get(`${charm.id}::crop-bg`);
+        if (processedSrc) {
+          return `<img src="${processedSrc}" alt="${charm.name}" width="${w}" height="${h}" class="solo-charm-frame object-contain select-none" style="width:${w}px;height:${h}px;background:transparent;${finishFilterStyle}" />`;
+        }
+      } else {
+        const rawSrc = processedCharmImageCache.get(`${charm.id}::raw`);
+        if (rawSrc) {
+          return `<img src="${rawSrc}" alt="${charm.name}" width="${w}" height="${h}" class="solo-charm-frame object-contain select-none" style="width:${w}px;height:${h}px;background:transparent;${finishFilterStyle}" />`;
+        }
+      }
+
+      if (charm.category === 'BNW') {
+        const bnwSvg = renderBnwLinkSvg(charm.bnwKind || 'bnw-two-cats', w, h, uid);
+        return isNonSilverStrip
+          ? `<div style="display:inline-flex;${finishFilterStyle}">${bnwSvg}</div>`
+          : bnwSvg;
+      }
+
+      if (charm.category === 'Standard Letters') {
+        return renderStandardEngravingSvg(charm.engravingLetter || charm.symbol || 'A', w, h, uid);
+      }
+
+      if (charm.category === 'Premium Letters') {
+        return renderPremiumLetterSvg(charm.letterBadge || charm.symbol || 'A', w, h, uid);
+      }
+
+      if (charm.category === 'Dangling') {
+        return renderDanglingCharmSvg(charm.danglingKind || 'magnetic-heart', w, h, uid);
+      }
+
+      const frameStroke = isStrip ? pal.stroke : '#6F7782';
+      const innerTint = isStrip ? pal.groove : '#EBF0F5';
+      const fontSize = charm.symbol.length > 2 ? 15 : 28;
+
+      return `
+        <svg
+          width="${w}"
+          height="${h}"
+          viewBox="0 0 104 82"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="solo-charm-frame select-none"
+        >
+          <defs>
+            <linearGradient id="link-grad-${uid}" x1="12" y1="14" x2="92" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${isStrip ? pal.top : '#DCE3EB'}" />
+              <stop offset="50%" stop-color="${isStrip ? pal.mid : '#F8FAFC'}" />
+              <stop offset="100%" stop-color="${isStrip ? pal.bot : '#9CA6B2'}" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="14"
+            y="13"
+            width="76"
+            height="56"
+            rx="8"
+            fill="url(#link-grad-${uid})"
+            stroke="${frameStroke}"
+            stroke-width="1.8"
+          />
+          <rect
+            x="19"
+            y="23"
+            width="66"
+            height="36"
+            rx="5"
+            fill="${innerTint}"
+            fill-opacity="0.72"
+          />
+          <text
+            x="52"
+            y="43"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#231F1E"
+            font-size="${fontSize}"
+            font-weight="800"
+            font-family="Inter, sans-serif"
+          >${charm.symbol}</text>
+        </svg>
+      `;
+    }
+
+    // Updates charm count, sequence status, live totals, and order summary preview text
+    function updateTotalsAndSummary() {
+      const count = state.placedCharms.length;
+      const total = calculateTotalPHP();
+      const summaryText = buildOrderSummaryText();
+
+      if (dom.sequenceStatusText) {
+        dom.sequenceStatusText.textContent =
+          count === 0
+            ? '0 charms added • Tap any charm below to append to your bracelet'
+            : `${count} charm${count === 1 ? '' : 's'} in sequence • Tap a placed charm to replace or remove`;
+      }
+
+      if (dom.canvasCharmCount) {
+        dom.canvasCharmCount.textContent = String(count);
+      }
+      if (dom.canvasLiveTotal) {
+        dom.canvasLiveTotal.textContent = formatPHP(total);
+      }
+      if (dom.footerCharmCount) {
+        dom.footerCharmCount.textContent = String(count);
+      }
+      if (dom.footerBaseLinks) {
+        dom.footerBaseLinks.textContent = String(state.baseLinks);
+      }
+      if (dom.footerTotalPrice) {
+        dom.footerTotalPrice.textContent = formatPHP(total);
+      }
+      if (dom.orderSummaryTextPreview) {
+        dom.orderSummaryTextPreview.textContent = summaryText;
+      }
+    }
+
+    // Updates active metal finish button styles and refreshes strip + catalog visuals
+    function updateMetalFinishUI() {
+      document.querySelectorAll('.finish-btn').forEach((btn) => {
+        const isActive = btn.dataset.finish === state.metalFinish;
+        btn.className = isActive
+          ? 'finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#231F1E] text-[#FFFDF9] border border-[#231F1E] transition cursor-pointer'
+          : 'finish-btn px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase bg-[#FFFDF9] text-[#231F1E] border border-[#D5CCC0] hover:border-[#231F1E] transition cursor-pointer';
+      });
+      renderBraceletStrip();
+      renderCharmCatalog();
+    }
+
+    // Updates active base link count buttons and sizing hint text
+    function updateBaseLinkButtons() {
+      const baseInfo = BASE_LINK_PRICING[state.baseLinks] || BASE_LINK_PRICING[16];
+      const basePrice = getBaseBraceletPrice();
+      document.querySelectorAll('.base-link-btn').forEach((btn) => {
+        const isSelected = Number(btn.dataset.baseLinks) === state.baseLinks;
+        btn.className = isSelected
+          ? 'base-link-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#231F1E] text-[#FFFDF9] transition cursor-pointer'
+          : 'base-link-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#4A433C] hover:text-[#231F1E] transition cursor-pointer';
+      });
+
+      if (dom.baseLinkHint) {
+        const extraNote = baseInfo.addOnPrice > 0 ? ` (+${formatPHP(baseInfo.addOnPrice)} vs 16 links)` : ' (base)';
+        dom.baseLinkHint.textContent = `${baseInfo.label} (${baseInfo.wrist}) • ${formatPHP(basePrice)}${extraNote} • Add as many charms as you like in sequence`;
+      }
+    }
+
+    // Shows or hides the contextual bar when a placed charm on the strip is selected
+    function updatePlacedCharmActionBar() {
+      if (!dom.placedCharmActionBar) return;
+      const idx = state.selectedPlacedIndex;
+      if (idx !== null && state.placedCharms[idx]) {
+        const selected = state.placedCharms[idx];
+        dom.selectedPlacedCharmName.textContent = `#${idx + 1} ${selected.name}`;
+        dom.placedCharmActionBar.classList.remove('hidden');
+      } else {
+        dom.placedCharmActionBar.classList.add('hidden');
+      }
+    }
+
+    // Renders an empty metallic base link matching the active finish
+    function renderMetallicBaseLinkPiece(index) {
+      const pal = getCharmFinishPalette(state.metalFinish || 'silver');
+      const uid = `base-${state.metalFinish || 'silver'}-${index}`;
+      return `
+        <svg
+          width="62"
+          height="50"
+          viewBox="0 0 104 82"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="solo-charm-frame select-none"
+        >
+          <defs>
+            <linearGradient id="${uid}" x1="52" y1="13" x2="52" y2="69" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="${pal.top}" />
+              <stop offset="50%" stop-color="${pal.mid}" />
+              <stop offset="100%" stop-color="${pal.bot}" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="14"
+            y="13"
+            width="76"
+            height="56"
+            rx="8"
+            fill="url(#${uid})"
+            stroke="${pal.stroke}"
+            stroke-width="1.8"
+          />
+          <rect
+            x="20"
+            y="26"
+            width="64"
+            height="30"
+            rx="4"
+            fill="${pal.groove}"
+            fill-opacity="0.38"
+            stroke="${pal.stroke}"
+            stroke-width="1"
+            stroke-opacity="0.4"
+          />
+        </svg>
+      `;
+    }
+
+    // Renders the seamless connected bracelet strip with metallic base links and placed charms
+    function renderBraceletStrip() {
+      if (!dom.braceletStrip) return;
+      dom.braceletStrip.innerHTML = '';
+
+      const totalPieces = Math.max(state.baseLinks, state.placedCharms.length);
+
+      for (let i = 0; i < totalPieces; i++) {
+        const pieceEl = document.createElement('div');
+        const placedCharm = state.placedCharms[i] || null;
+
+        if (placedCharm) {
+          const isSelected = state.selectedPlacedIndex === i;
+          pieceEl.className = `seamless-link-piece filled-charm${isSelected ? ' selected-for-replace' : ''}`;
+          pieceEl.title = `#${i + 1} ${placedCharm.name} (${formatPHP(placedCharm.price)}) — Tap to replace or remove`;
+          pieceEl.innerHTML = renderCharmVisual(placedCharm, true);
+
+          pieceEl.addEventListener('click', () => {
+            state.selectedPlacedIndex = state.selectedPlacedIndex === i ? null : i;
+            renderBraceletStrip();
+            updatePlacedCharmActionBar();
+            renderCharmCatalog();
+          });
+        } else {
+          pieceEl.className = 'seamless-link-piece empty-base-link';
+          pieceEl.title = `Base Link ${i + 1}`;
+          pieceEl.innerHTML = renderMetallicBaseLinkPiece(i);
+        }
+
+        dom.braceletStrip.appendChild(pieceEl);
+      }
+
+      updateTotalsAndSummary();
+    }
+
+    function renderCategoryPills() {
+      if (!dom.categoryPillsBar) return;
+      dom.categoryPillsBar.innerHTML = '';
+
+      CATEGORIES.forEach((category) => {
+        const isActive = state.activeCategory === category;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = isActive
+          ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#231F1E] text-[#FFFDF9] shrink-0 transition cursor-pointer'
+          : 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#F6F1EA] hover:bg-[#E9E0D2] text-[#4A433C] border border-[#E5DDD0] shrink-0 transition cursor-pointer';
+        btn.textContent = category;
+
+        btn.addEventListener('click', () => {
+          state.activeCategory = category;
+          renderCategoryPills();
+          renderCharmCatalog();
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        });
+
+        dom.categoryPillsBar.appendChild(btn);
+      });
+    }
+
+    function handleCatalogCharmTap(charm) {
+      try {
+        if (state.selectedPlacedIndex !== null && state.placedCharms[state.selectedPlacedIndex]) {
+          const oldCharm = state.placedCharms[state.selectedPlacedIndex];
+          state.placedCharms[state.selectedPlacedIndex] = { ...charm };
+          state.selectedPlacedIndex = null;
+          renderBraceletStrip();
+          updatePlacedCharmActionBar();
+          showToast(`Replaced ${oldCharm.name} with ${charm.name}`);
+          return;
+        }
+
+        state.placedCharms.push({ ...charm });
+        renderBraceletStrip();
+        showToast(`Added ${charm.name} (${formatPHP(charm.price)})`);
+      } catch (err) {
+        console.error('Error adding/replacing charm:', err);
+        showToast('Could not update charm. Please try again.');
+      }
+    }
+
+    function renderCharmCatalog() {
+      const query = (state.searchQuery || '').trim().toLowerCase();
+      if (dom.clearSearchBtn) {
+        dom.clearSearchBtn.classList.toggle('hidden', query.length === 0);
+      }
+
+      const filtered = CHARM_CATALOG.filter((charm) => {
+        if (charm.category !== state.activeCategory) {
+          return false;
+        }
+
+        if (!query) return true;
+
+        return (
+          charm.name.toLowerCase().includes(query) ||
+          (charm.filename && charm.filename.toLowerCase().includes(query)) ||
+          charm.category.toLowerCase().includes(query)
+        );
+      });
+
+      const uniqueFiltered = [];
+      const seen = new Set();
+      for (const item of filtered) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          uniqueFiltered.push(item);
+        }
+      }
+
+      dom.charmGrid.innerHTML = '';
+
+      if (uniqueFiltered.length === 0) {
+        const searchLabel = dom.charmSearchInput ? dom.charmSearchInput.value : state.searchQuery;
+        dom.charmGrid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[#F6F1EA] border border-[#E5DDD0] p-8 text-center text-xs sm:text-sm text-[#685F56]">
+            No charms match "<span class="font-semibold text-[#231F1E]">${searchLabel}</span>" in <strong>${state.activeCategory}</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      uniqueFiltered.forEach((charm) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'group text-left rounded-2xl bg-[#FAF7F2] hover:bg-[#FFFDF9] border border-[#E5DDD0] hover:border-[#8C3B2B] p-3 transition shadow-2xs hover:shadow-sm flex flex-col justify-between cursor-pointer';
+        card.innerHTML = `
+          <div
+            class="w-full h-20 sm:h-24 rounded-xl border border-[#EAE2D6] flex items-center justify-center overflow-hidden mb-2.5"
+            style="background-color: ${charm.bg};"
+          >
+            ${renderCharmVisual(charm, false)}
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-[#231F1E] truncate">
+              ${charm.name}
+            </div>
+            ${charm.displaySubtitle ? `<div class="text-[10px] font-medium text-[#7A7066] truncate">${charm.displaySubtitle}</div>` : ''}
+            <div class="flex items-center justify-between gap-1 mt-1">
+              <span class="text-xs font-extrabold text-[#8C3B2B]">
+                ${formatPHP(charm.price)}
+              </span>
+              <span class="text-[11px] font-semibold text-[#685F56] group-hover:text-[#8C3B2B] transition">
+                ${state.selectedPlacedIndex !== null ? 'Replace' : '+ Add'}
+              </span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => handleCatalogCharmTap(charm));
+        dom.charmGrid.appendChild(card);
+      });
+    }
+
+    function setZoom(newZoom) {
+      const clamped = Math.min(1.35, Math.max(0.75, Number(newZoom.toFixed(2))));
+      state.zoom = clamped;
+      dom.braceletZoomWrapper.style.transform = `scale(${clamped})`;
+      dom.zoomLabel.textContent = `${Math.round(clamped * 100)}%`;
+    }
+
+    // Loads an image element safely from a URL or object URL
+    function loadImageElementFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = (err) => reject(err);
+        img.src = url;
+      });
+    }
+
+    // Strips screenshot bars/captions, removes outer white background via edge flood-fill,
+    // and tightly crops around the solo charm link on an HTML5 canvas.
+    function processCharmImageOnCanvas(img, removeWhiteBgAndCrop = true) {
+      try {
+        const srcW = img.naturalWidth || img.width;
+        const srcH = img.naturalHeight || img.height;
+        if (!srcW || !srcH) return null;
+
+        // Trim top/bottom dark bars and bottom caption area from phone screenshot layouts
+        const cropTop = Math.floor(srcH * 0.24);
+        const cropBottom = Math.floor(srcH * 0.77);
+        const trimH = Math.max(24, cropBottom - cropTop);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = srcW;
+        canvas.height = trimH;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, cropTop, srcW, trimH, 0, 0, srcW, trimH);
+
+        if (!removeWhiteBgAndCrop) {
+          return canvas.toDataURL('image/png');
+        }
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const isNearWhite = (idx) => {
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          return r >= 234 && g >= 234 && b >= 234;
+        };
+
+        // Flood-fill from outer border pixels to remove outer white background only
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0;
+        let tail = 0;
+
+        const enqueueIfWhite = (px, py) => {
+          if (px < 0 || py < 0 || px >= w || py >= h) return;
+          const pos = py * w + px;
+          if (visited[pos]) return;
+          visited[pos] = 1;
+          if (isNearWhite(pos * 4)) {
+            queue[tail++] = pos;
+          }
+        };
+
+        for (let x = 0; x < w; x++) {
+          enqueueIfWhite(x, 0);
+          enqueueIfWhite(x, h - 1);
+        }
+        for (let y = 0; y < h; y++) {
+          enqueueIfWhite(0, y);
+          enqueueIfWhite(w - 1, y);
+        }
+
+        while (head < tail) {
+          const curr = queue[head++];
+          const px = curr % w;
+          const py = (curr - px) / w;
+          data[curr * 4 + 3] = 0;
+
+          enqueueIfWhite(px + 1, py);
+          enqueueIfWhite(px - 1, py);
+          enqueueIfWhite(px, py + 1);
+          enqueueIfWhite(px, py - 1);
+        }
+
+        ctx.putImageData(imageData, 0, 0);
+
+        // Compute tight bounding box around non-transparent charm pixels
+        let minX = w;
+        let minY = h;
+        let maxX = -1;
+        let maxY = -1;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const alpha = data[(y * w + x) * 4 + 3];
+            if (alpha > 18) {
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX <= minX || maxY <= minY) {
+          return canvas.toDataURL('image/png');
+        }
+
+        const pad = 6;
+        const boxX = Math.max(0, minX - pad);
+        const boxY = Math.max(0, minY - pad);
+        const boxW = Math.min(w - boxX, maxX - minX + 1 + pad * 2);
+        const boxH = Math.min(h - boxY, maxY - minY + 1 + pad * 2);
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = boxW;
+        outCanvas.height = boxH;
+        const outCtx = outCanvas.getContext('2d');
+        outCtx.drawImage(canvas, boxX, boxY, boxW, boxH, 0, 0, boxW, boxH);
+        return outCanvas.toDataURL('image/png');
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function centerBraceletStrip() {
+      setZoom(1);
+      if (dom.canvasScrollViewport) {
+        dom.canvasScrollViewport.scrollTo({
+          left: Math.max(0, (dom.braceletStrip.scrollWidth - dom.canvasScrollViewport.clientWidth) / 2),
+          behavior: 'smooth',
+        });
+      }
+      showToast('Centered bracelet strip at 100%.');
+    }
+
+    function bindEvents() {
+      dom.toggleGuideBtn?.addEventListener('click', () => {
+        dom.sizingGuidePanel?.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.finish-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextFinish = btn.dataset.finish;
+          if (nextFinish) {
+            state.metalFinish = nextFinish;
+            updateMetalFinishUI();
+          }
+        });
+      });
+
+      document.querySelectorAll('.base-link-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextBase = Number(btn.dataset.baseLinks);
+          if (BASE_LINK_PRICING[nextBase]) {
+            state.baseLinks = nextBase;
+            updateBaseLinkButtons();
+            renderBraceletStrip();
+          }
+        });
+      });
+
+      dom.centerAlignBtn?.addEventListener('click', centerBraceletStrip);
+
+      dom.clearAllBtn?.addEventListener('click', () => {
+        state.placedCharms = [];
+        state.selectedPlacedIndex = null;
+        renderBraceletStrip();
+        updatePlacedCharmActionBar();
+        renderCharmCatalog();
+        showToast('Cleared all charms from bracelet.');
+      });
+
+      dom.zoomOutBtn?.addEventListener('click', () => setZoom(state.zoom - 0.1));
+      dom.zoomResetBtn?.addEventListener('click', () => setZoom(1));
+      dom.zoomInBtn?.addEventListener('click', () => setZoom(state.zoom + 0.1));
+
+      dom.removeSelectedCharmBtn?.addEventListener('click', () => {
+        const idx = state.selectedPlacedIndex;
+        if (idx !== null && state.placedCharms[idx]) {
+          const removed = state.placedCharms[idx];
+          state.placedCharms.splice(idx, 1);
+          state.selectedPlacedIndex = null;
+          renderBraceletStrip();
+          updatePlacedCharmActionBar();
+          renderCharmCatalog();
+          showToast(`Removed ${removed.name}.`);
+        }
+      });
+
+      dom.autoCropBgToggleBtn?.addEventListener('click', () => {
+        state.autoCropBg = !state.autoCropBg;
+        if (dom.autoCropBgStatus) {
+          dom.autoCropBgStatus.textContent = state.autoCropBg ? 'ON' : 'OFF';
+        }
+        renderCharmCatalog();
+        renderBraceletStrip();
+        showToast(
+          state.autoCropBg
+            ? 'Auto-Crop + White BG Removal enabled.'
+            : 'Auto-Crop + White BG Removal turned off.'
+        );
+      });
+
+      dom.localCharmFilesInput?.addEventListener('change', async (event) => {
+        const files = Array.from(event.target.files || []);
+        if (files.length === 0) return;
+
+        let matchedCount = 0;
+        for (const file of files) {
+          const lowerName = file.name.toLowerCase();
+          const matchingCharms = CHARM_CATALOG.filter(
+            (item) => item.filename && item.filename.toLowerCase() === lowerName
+          );
+          if (matchingCharms.length === 0) continue;
+
+          try {
+            const objectUrl = URL.createObjectURL(file);
+            const loadedImg = await loadImageElementFromUrl(objectUrl);
+            const croppedWithBgRemoved = processCharmImageOnCanvas(loadedImg, true);
+            const rawDataUrl = processCharmImageOnCanvas(loadedImg, false);
+            URL.revokeObjectURL(objectUrl);
+
+            for (const targetCharm of matchingCharms) {
+              if (croppedWithBgRemoved) {
+                processedCharmImageCache.set(`${targetCharm.id}::crop-bg`, croppedWithBgRemoved);
+              }
+              if (rawDataUrl) {
+                processedCharmImageCache.set(`${targetCharm.id}::raw`, rawDataUrl);
+              }
+            }
+            matchedCount++;
+          } catch (err) {
+            console.error('Local image process error:', err);
+          }
+        }
+
+        event.target.value = '';
+        renderCharmCatalog();
+        renderBraceletStrip();
+
+        if (matchedCount > 0) {
+          showToast(`Loaded ${matchedCount} charm image${matchedCount === 1 ? '' : 's'} (white BG removed & solo cropped).`);
+        } else {
+          showToast('No matching IMG_XXXX.PNG files found in selection.');
+        }
+      });
+
+      dom.headerCopyOrderBtn?.addEventListener('click', copyOrderSummary);
+      dom.canvasCopyBtn?.addEventListener('click', copyOrderSummary);
+      dom.footerCopyOrderBtn?.addEventListener('click', copyOrderSummary);
+
+      dom.deselectCharmBtn?.addEventListener('click', () => {
+        state.selectedPlacedIndex = null;
+        renderBraceletStrip();
+        updatePlacedCharmActionBar();
+      });
+
+      dom.charmSearchInput?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value || '';
+        renderCharmCatalog();
+      });
+
+      dom.clearSearchBtn?.addEventListener('click', () => {
+        state.searchQuery = '';
+        if (dom.charmSearchInput) {
+          dom.charmSearchInput.value = '';
+        }
+        renderCharmCatalog();
+      });
+
+      dom.toggleOrderDrawerBtn?.addEventListener('click', () => {
+        state.drawerOpen = !state.drawerOpen;
+        dom.orderDetailsDrawer?.classList.toggle('hidden', !state.drawerOpen);
+      });
+
+      dom.closeDrawerBtn?.addEventListener('click', () => {
+        state.drawerOpen = false;
+        dom.orderDetailsDrawer?.classList.add('hidden');
+      });
+    }
+
+    function initSite() {
+      try {
+        bindEvents();
+        updateMetalFinishUI();
+        updateBaseLinkButtons();
+        renderCategoryPills();
+        renderBraceletStrip();
+        renderCharmCatalog();
+        setZoom(1);
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Something went wrong loading the builder.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initSite);
+  </script>
+</body>
+</html>
